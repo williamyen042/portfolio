@@ -395,9 +395,9 @@ problems worth automating</p>
                   <div role="img" aria-label="{{ s.alt }}" style="width: 100%; height: 100%; background-image: {{ s.bg }}; background-size: contain; background-position: center; background-repeat: no-repeat; background-color: #0e0e12;"></div>
                 </sc-if>
                 <sc-if value="{{ s.noShot }}" hint-placeholder-val="{{ false }}">
-                  <!-- ponytail: bare hatch, no "screenshot pending" caption. An empty
-                       plate reads as a design choice; a pending label reads as unfinished.
-                       Swap in the passform output frame here when it exists. -->
+                  <!-- Fallback only: every project now ships a real shot. A bare hatch
+                       rather than a "screenshot pending" caption, so a future project
+                       without one reads as a design choice, not an unfinished slot. -->
                   <div style="width: 100%; height: 100%; background: repeating-linear-gradient(135deg, #14141a 0 7px, #101015 7px 14px);"></div>
                 </sc-if>
               </div>
@@ -855,17 +855,18 @@ class Component extends DCLogic {
 
 
 Component.PROJECTS = [
+  { slug: 'passform', titleLower: 'passform', metaLine: '2026 · COMPUTER VISION · APPLIED ML · PYTHON · SCIKIT-LEARN',
+    repoUrl: 'https://github.com/williamyen042/passform',
+    shot: 'assets/passform-scorecard.jpg',
+    blurb: 'grades volleyball passes 0–3 from ordinary practice footage — 88 reps hand-labelled into a custom dataset, 25 engineered features, and a classifier that lands within one level of a coach 81% of the time.' },
+  { slug: 'slack_searcher', titleLower: 'slack searcher', metaLine: '2026 · MCP SERVER · PYTHON · SQLITE · OPENAI · RAG',
+    repoUrl: 'https://github.com/williamyen042/slack_searcher',
+    blurb: 'a slack search tool that answers only from real, cited messages — grounded rag over an mcp server, never a guess.', shot: 'assets/slack-searcher-mcp.png' },
   { slug: 'syllasync', titleLower: 'syllasync', logo: 'assets/syllasync-logo-transparent.png', metaLine: '2024 · WEB APP · 100+ USERS · 700+ SYLLABI PROCESSED',
     blurb: 'uploads a syllabus pdf, pulls every assignment, exam and deadline with an llm, and pushes the ones you approve straight to google calendar.',
     liveUrl: 'https://syllasync.netlify.app/',
     repoUrl: 'https://github.com/williamyen042/SyllaSync',
     shot: 'assets/syllasync-dark.png' },
-  { slug: 'slack_searcher', titleLower: 'slack searcher', metaLine: '2026 · MCP SERVER · PYTHON · SQLITE · OPENAI · RAG',
-    repoUrl: 'https://github.com/williamyen042/slack_searcher',
-    blurb: 'a slack search tool that answers only from real, cited messages — grounded rag over an mcp server, never a guess.', shot: 'assets/slack-searcher-mcp.png' },
-  { slug: 'passform', titleLower: 'passform', metaLine: '2026 · COMPUTER VISION · PYTHON · MEDIAPIPE · YOLOV8',
-    repoUrl: 'https://github.com/williamyen042/passform',
-    blurb: 'a side-view clip of a volleyball pass goes in; per-rep joint angles, the contact frame and coaching feedback come out — pose estimation and a fine-tuned detector, refereed by a physics filter.', shot: null },
 ];</script>
 </body>
 </html>

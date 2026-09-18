@@ -227,6 +227,13 @@ window.addEventListener('unhandledrejection', (e) => {
         </div>
       </sc-if>
 
+      <sc-if value="{{ project.clip1Src }}" hint-placeholder-val="{{ false }}">
+        <div style="width: 100%; margin-top: 56px; padding-top: 36px; border-top: 1px solid #1a1a1e; text-align: left;">
+          <div style="font-family: 'Courier Prime', monospace; font-size: 12px; color: #4a4a52; letter-spacing: 0.16em; margin-bottom: 20px;">DEMO VIDEO</div>
+          <x-import component-from-global-scope="passform-demo" from="./passform-demo.js" src1="{{ project.clip1Src }}" cap1="{{ project.clip1Cap }}" src2="{{ project.clip2Src }}" cap2="{{ project.clip2Cap }}" ratio="{{ project.clipRatio }}" hint-size="100%,560px"></x-import>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ project.hasFeatures }}" hint-placeholder-val="{{ false }}">
         <div class="dt-split" style="width: 100%; margin-top: 72px; padding-top: 44px; border-top: 1px solid #1a1a1e; display: flex; gap: 56px; text-align: left; flex-wrap: wrap;">
           <div class="dt-aside" style="flex: 0 0 200px;">
@@ -291,40 +298,50 @@ window.addEventListener('unhandledrejection', (e) => {
 class Component extends DCLogic {
   state = { loaded: false, sidebarVisible: false, collapsed: false };
   static PROJECTS = {
-    syllasync: { titleLower: 'syllasync', logo: 'assets/syllasync-logo-transparent.png', metaLine: '2024 · web app · next.js · supabase · groq · gemini',
-      desc: 'a full-stack ai powered web app that automatically takes uploaded syllabi pdfs and sends the important dates to the user\'s google calendar. assignments, exams and deadlines are extracted by an llm, reviewed by you, then exported to your google calendar directly or as an .ics file.\nover 100 users, 700+ syllabi processed',
-      demoSrc: 'https://www.loom.com/embed/2d7f301b3c5b4f1eaab3f4fa765a8399',
-      liveUrl: 'https://syllasync.netlify.app/',
-      shotBack: 'assets/syllasync-light.png',
-      shotFront: 'assets/syllasync-dark.png',
-      repoUrl: 'https://github.com/williamyen042/SyllaSync',
+    passform: { titleLower: 'passform', metaLine: '2026 · computer vision · applied ml · python · scikit-learn',
+      repoUrl: 'https://github.com/williamyen042/passform',
+      shotBack: 'assets/passform-tracking.jpg',
+      shotFront: 'assets/passform-scorecard.jpg',
+      shotBackAspect: '1.76',
+      shotFrontAspect: '1.69',
+      // These frames are squarer (1.69) than the 2.12 the default 33% offset
+      // assumes, so the front shot ran past the bottom of the panel and clipped.
+      shotFrontTop: '26%',
+      clip1Src: 'assets/passform-demo-scoring.mp4',
+      clip1Cap: 'current working demo of cv pose scoring',
+      clip2Src: 'assets/passform-demo-tracking.mp4',
+      clip2Cap: 'bts of ball tracking + subject detection',
+      clipRatio: '1680 / 984',
+      desc: "grades volleyball passes on a coach's 0\u20133 scale from ordinary practice footage \u2014 one phone on a tripod, six to nine people in frame, no calibration and no depth. i hand-labelled 88 reps across three sessions, engineered 25 features from ball flight and body pose, and trained classifiers to predict the grade.\n88 labelled reps \u00b7 25 features \u00b7 0.84 mae \u00b7 81.4% within one level of a human",
       facts: [
-        { label: 'TYPE', value: 'web app' },
-        { label: 'ROLE', value: 'developer & designer' },
-        { label: 'YEAR', value: '2024' },
-        { label: 'USERS', value: '100+' },
-        { label: 'SYLLABI PROCESSED', value: '700+' },
+        { label: 'TYPE', value: 'cv + ml pipeline' },
+        { label: 'ROLE', value: 'developer' },
+        { label: 'YEAR', value: '2026' },
+        { label: 'LABELLED REPS', value: '88, by hand' },
+        { label: 'FEATURES', value: '25 engineered' },
+        { label: 'WITHIN ONE LEVEL', value: '81.4%' },
       ],
       features: [
-        { q: 'EXTRACTION', a: 'the server pulls text out of the pdf with pdf.js, then throws away every page with no date-like content — grading policy, academic integrity boilerplate, office hours — before anything reaches a model. less noise in, fewer tokens spent, fewer hallucinated deadlines out.' },
-        { q: 'AI FALLBACK', a: 'the filtered text goes to an llm asking for a structured list of events. groq (llama-3.3-70b-versatile) runs first; if it hits a rate limit, gemini (gemini-3.5-flash-lite) picks up the same request automatically, so a busy afternoon never turns into a failed upload.' },
-        { q: 'HUMAN REVIEW', a: 'nothing lands on your calendar unreviewed. the review screen groups events by course, makes every title, date and type editable, and gives each row a checkbox so anything wrong — or unwanted — is excluded before export.' },
-        { q: 'EXPORT', a: 'export sends events straight to google calendar over oauth, with a color picker for the calendar they land in, or downloads a standards-compliant .ics file any calendar app will take. recurring lectures carry a proper rrule bounded by the semester end date instead of repeating forever.' },
-        { q: 'DATE HANDLING', a: 'syllabi write dates as "9/10" and state the year once at the top, so a date-normalize pass detects the term year from the document and backfills it deterministically — every event leaves the api as an unambiguous yyyy-mm-dd, anchored to the school\u2019s local time rather than the server\u2019s.' },
+        { q: 'LABELLING IS THE BOTTLENECK', a: 'the dataset is 88 reps i graded by hand across three practice sessions, so the annotation tool is built around keystroke count rather than screens: press s when the rep starts, then 0\u20133 for the grade \u2014 which also stamps the end, cuts the clip and advances. two keys per rep, and the video never stops. metadata.json is the source of truth and the training csv is re-rendered on every write, so a correction cannot leave the two disagreeing. a withdrawn rep keeps its row marked deleted rather than vanishing, which keeps the exclusion count auditable.' },
+        { q: 'THE FEATURES WERE MEASURING NOTHING', a: 'the first trained model scored 0.375 against a majority-class baseline of 0.362 \u2014 indistinguishable from guessing. the obvious read was too little data. instead i ran a control that needs no labels at all: can these features tell which camera shot the clip? two sessions were filmed in different orientations, so any feature set genuinely measuring a human body should separate them trivially. it managed 0.652 balanced accuracy against a 0.5 baseline. the features were not weakly informative \u2014 they were not measuring anything.' },
+        { q: 'ONE LINE, EVERY RATIO', a: 'every ratio was normalised by shoulder width, measured per frame from a 2d projection. when a passer turns to face an incoming ball their shoulders go edge-on and that projected width collapses \u2014 0.003 at contact on one rep. a defensive max(width, 0.001) floor then converted "unmeasurable" into a confident wrong number, and the symptoms had been in the data all along: feet 13 shoulder-widths apart, a body rising 110\u00d7 its own height, hips below the ankles. the fix normalises by torso length, which runs along the body\u2019s long axis so rotation barely shortens it, and returns nan instead of a floor. a gap in the data is honest; a floor looks like data.' },
+        { q: 'FINE-TUNING, THEN DISPROVING IT', a: 'ball detection started as a fine-tuned yolov8. transplanting a different ball into 118 training images at identical position and size dropped detection from 118/118 to 12/118 \u2014 the model had learned the gym, not the ball, so switching architectures would have changed nothing. single-frame yolov8x found the ball in 15% of frames at noise-level confidence. what replaced it identifies the ball by how it moves rather than how it looks: a heatmap over nine stacked grayscale frames, 1mb against 136mb, 48\u201380% of frames at 0.65 confidence, 132fps on cpu.' },
+        { q: 'OCCLUSION AS THE SIGNAL', a: 'contact detection landed two to four frames early on every rep where the ball came near the body, because the tracker loses the ball exactly while it is against the platform \u2014 descending at frame 131, gone through 132\u2013135, back at 136 already rising. the gap is not noise to be filtered out, it localises the event: contact is now placed at the midpoint of the hole the ball leaves behind.' },
+        { q: 'WHAT THE MODEL LEARNED', a: 'the five most important features are all ball flight, not body. the strongest is the angle the ball leaves the platform at \u2014 the highest association with the human labels of any feature (kruskal\u2013wallis p = 0.0004) while its rank correlation sits near zero, because the relationship is not "steeper is better": shanks go straight up at 88\u00b0, good passes leave at 60\u201375\u00b0 and carry toward the setter. that non-monotonic shape is why the forest beats the linear model here.' },
+        { q: 'THE RESULT I TRUST MOST', a: 'same 88 reps, same labels, same models \u2014 only the measurements changed. random forest went 0.325 \u2192 0.477 on 5-fold stratified cv, and mean absolute error fell 1.07 \u2192 0.84, with 81.4% of predictions landing within one level of the human grade against 61.6% for a dummy. the number that matters more is leave-one-session-out: train on two practices, test on a third the model has never seen. both models previously scored worse than guessing. they now beat the baseline.' },
       ],
       stackDetail: [
-        { name: 'next.js 14 (app router)', desc: 'frontend framework and api routes — the extraction and .ics endpoints run here.' },
-        { name: 'typescript', desc: 'end-to-end types across the upload flow, extraction pipeline and export routes.' },
-        { name: 'tailwind css + shadcn/ui', desc: 'utility styling on top of radix primitives for the upload and review interfaces.' },
-        { name: 'framer motion', desc: 'transitions through the upload → extract → review → export flow.' },
-        { name: 'supabase', desc: 'postgres, auth and storage — accounts, uploaded syllabi and saved event sets.' },
-        { name: 'netlify functions', desc: 'the google calendar export runs as a serverless function outside the next.js request cycle.' },
-        { name: 'groq sdk', desc: 'primary date extraction with llama-3.3-70b-versatile.' },
-        { name: '@google/genai', desc: 'gemini-3.5-flash-lite as the automatic fallback when groq is rate-limited.' },
-        { name: 'pdfjs-serverless', desc: 'pdf text extraction that works in a serverless runtime.' },
+        { name: 'scikit-learn', desc: 'random forest and logistic regression over 25 engineered features, scored with 5-fold stratified cv and leave-one-session-out. deliberately classical \u2014 at 86 usable reps a neural network would overfit and explain nothing.' },
+        { name: 'mediapipe 0.10.33', desc: 'pose landmarker (tasks api), 33 landmarks per person, run in video mode so tracking carries between frames.' },
+        { name: 'onnx runtime', desc: 'runs the motion-based ball tracker at 132fps on cpu \u2014 no gpu anywhere in the loop.' },
+        { name: 'vballnet (mit)', desc: 'the ball tracking model itself, by alexander \u2014 asigatchov/fast-volleyball-tracking-inference. credited and used as-is rather than reimplemented.' },
+        { name: 'opencv-python 4.13.0', desc: 'decode, rotation, resize and overlay drawing, plus the gui for the labelling tool.' },
+        { name: 'numpy 2.4.4', desc: 'every measurement, the smoothing, and the least-squares trajectory fits.' },
+        { name: 'ffmpeg', desc: 're-encodes each labelled rep into its own clip. stream-copying would snap the cut to the nearest keyframe and put a second of the previous rep on the front of this one.' },
       ],
-      keyTech: ['next.js 14', 'typescript', 'node', 'supabase / postgres', 'google calendar api (oauth 2.0)', 'icalendar (.ics)', 'netlify'],
-      stack: ['next.js 14', 'typescript', 'tailwind', 'shadcn/ui', 'framer motion', 'supabase', 'netlify functions', 'groq', 'gemini', 'pdf.js'] },
+      keyTech: ['supervised classification', 'custom dataset labelling', 'feature engineering', 'pose estimation', 'motion-based detection', 'scikit-learn', 'python 3.13'],
+      stack: ['python 3.13', 'scikit-learn', 'mediapipe', 'onnx runtime', 'opencv', 'numpy', 'ffmpeg'],
+      moreNote: 'next: for most of this project\u2019s life more data would only have produced more noise, because the measurements feeding the model were wrong in a way no sample size fixes. that is no longer true, so labelling finally converts into model quality \u2014 the target is 200\u2013300 reps. after that: fitting the scoring thresholds from labelled data instead of inventing them, validating contact frames against hand-marked ground truth, and fine-tuning a pretrained video model on the per-rep clips, which is what the clip dataset was built for.' },
     slack_searcher: { titleLower: 'slack searcher', metaLine: '2026 · mcp server · python · sqlite · openai · rag',
       repoUrl: 'https://github.com/williamyen042/slack_searcher',
       demoSrc: 'https://www.loom.com/embed/1296c5d8705e45129d980fe30b2535eb',
@@ -360,37 +377,40 @@ class Component extends DCLogic {
       ],
       keyTech: ['mcp (model context protocol)', 'rag / hybrid retrieval', 'bm25 + reciprocal rank fusion', 'sqlite', 'openai embeddings', 'python', 'next.js'],
       stack: ['python', 'fastmcp', 'openai', 'sqlite', 'bm25s', 'slack sdk', 'next.js', 'pytest'] },
-    passform: { titleLower: 'passform', metaLine: '2026 · computer vision · python · mediapipe · yolov8',
-      repoUrl: 'https://github.com/williamyen042/passform',
-      desc: "a side-view clip of a volleyball pass goes in. per-rep joint angles, a contact frame, and coaching feedback come out. underneath it is pose estimation, a fine-tuned object detector, and a physics filter that decides which of the two to believe.\n7 core modules · 2,845 lines · 29 tests · 17 measurements per rep",
+    syllasync: { titleLower: 'syllasync', logo: 'assets/syllasync-logo-transparent.png', metaLine: '2024 · web app · next.js · supabase · groq · gemini',
+      desc: 'a full-stack ai powered web app that automatically takes uploaded syllabi pdfs and sends the important dates to the user\'s google calendar. assignments, exams and deadlines are extracted by an llm, reviewed by you, then exported to your google calendar directly or as an .ics file.\nover 100 users, 700+ syllabi processed',
+      demoSrc: 'https://www.loom.com/embed/2d7f301b3c5b4f1eaab3f4fa765a8399',
+      liveUrl: 'https://syllasync.netlify.app/',
+      shotBack: 'assets/syllasync-light.png',
+      shotFront: 'assets/syllasync-dark.png',
+      repoUrl: 'https://github.com/williamyen042/SyllaSync',
       facts: [
-        { label: 'TYPE', value: 'cv pipeline' },
-        { label: 'ROLE', value: 'developer' },
-        { label: 'YEAR', value: '2026' },
-        { label: 'CORE MODULES', value: '7' },
-        { label: 'TESTS', value: '29 passing' },
-        { label: 'PER REP', value: '17 measurements' },
+        { label: 'TYPE', value: 'web app' },
+        { label: 'ROLE', value: 'developer & designer' },
+        { label: 'YEAR', value: '2024' },
+        { label: 'USERS', value: '100+' },
+        { label: 'SYLLABI PROCESSED', value: '700+' },
       ],
       features: [
-        { q: 'TWO SIGNALS, NEITHER TRUSTED', a: 'every frame yields two independent things: where the bodies are, and where small bright objects are. the bodies get resolved into people and roles; the bright things get filtered by whether they move like a thrown object. only after both have been vetted separately do the streams meet at a contact frame.' },
-        { q: 'IDENTITY BEFORE MEASUREMENT', a: 'mediapipe returns poses in arbitrary order, so pose[0] is not the same human between frames — measuring before resolving that would silently average two people together. poses are linked into per-person tracks by hip proximity, and roles are assigned to whole tracks rather than to individual frames.' },
-        { q: 'PHYSICS AS THE REFEREE', a: 'the detector proposes every small round thing and keeps all of them, because the real ball is frequently not the highest-confidence box. candidates are then linked by a constant-velocity gate and each track is kept or dropped on how well it fits y = y0 + v·t + ½at². a ceiling light does not follow a parabola.' },
-        { q: 'WHAT TESTING OVERTURNED', a: 'transplanting a different ball into 118 training images at identical position and size dropped detection from 118/118 to 12/118 — the failure is training domain, not architecture, so switching model families would change nothing. separately, the detector fires on ceiling lights, which really are warm blobs brighter than their surroundings; the physics gate is what separates them, at a fit residual of 0.004 versus 0.02.' },
-        { q: 'MEASUREMENTS THAT SURVIVE THE CAMERA', a: '17 measurements over two windows around contact — a wide one for posture, a tight one for motion through contact — each normalized by shoulder width or torso length so a change of camera distance does not change the score. pose precision degrades gracefully: 0.4° of elbow error at 283px tall, against scoring bands 15–20° wide.' },
-        { q: 'RAW AND SCORED, KEPT APART', a: 'each rep stores raw measurements separately from the scores derived from them, so the scoring can be replaced without re-processing any video. that matters because the thresholds are hand-tuned and unvalidated — they are the part most likely to be wrong.' },
+        { q: 'EXTRACTION', a: 'the server pulls text out of the pdf with pdf.js, then throws away every page with no date-like content — grading policy, academic integrity boilerplate, office hours — before anything reaches a model. less noise in, fewer tokens spent, fewer hallucinated deadlines out.' },
+        { q: 'AI FALLBACK', a: 'the filtered text goes to an llm asking for a structured list of events. groq (llama-3.3-70b-versatile) runs first; if it hits a rate limit, gemini (gemini-3.5-flash-lite) picks up the same request automatically, so a busy afternoon never turns into a failed upload.' },
+        { q: 'HUMAN REVIEW', a: 'nothing lands on your calendar unreviewed. the review screen groups events by course, makes every title, date and type editable, and gives each row a checkbox so anything wrong — or unwanted — is excluded before export.' },
+        { q: 'EXPORT', a: 'export sends events straight to google calendar over oauth, with a color picker for the calendar they land in, or downloads a standards-compliant .ics file any calendar app will take. recurring lectures carry a proper rrule bounded by the semester end date instead of repeating forever.' },
+        { q: 'DATE HANDLING', a: 'syllabi write dates as "9/10" and state the year once at the top, so a date-normalize pass detects the term year from the document and backfills it deterministically — every event leaves the api as an unambiguous yyyy-mm-dd, anchored to the school\u2019s local time rather than the server\u2019s.' },
       ],
       stackDetail: [
-        { name: 'mediapipe 0.10.33', desc: 'pose landmarker (tasks api), heavy model, 33 landmarks per person, run in video mode so tracking carries between frames. the only pretrained component.' },
-        { name: 'ultralytics 8.4.48', desc: 'yolov8 fine-tuning and inference for the ball. agpl-3.0, which is fine here and would only need revisiting for a closed-source product.' },
-        { name: 'torch 2.11.0', desc: "ultralytics' backend. training targets apple silicon via mps — the first run silently went to cpu and took three hours." },
-        { name: 'opencv-python 4.13.0', desc: 'decode, rotation, resize, and the overlay drawing, plus the gui for the labelling tool.' },
-        { name: 'numpy 2.4.4', desc: 'every measurement, the smoothing, and the least-squares parabola fits.' },
-        { name: 'pillow 12.2.0', desc: "text rendering in the overlay, because opencv's built-in font is unreadable at these sizes." },
-        { name: 'unittest (stdlib)', desc: '29 tests, no fixtures and no plugins. no web framework, no database, no cloud inference — everything runs locally against a video file.' },
+        { name: 'next.js 14 (app router)', desc: 'frontend framework and api routes — the extraction and .ics endpoints run here.' },
+        { name: 'typescript', desc: 'end-to-end types across the upload flow, extraction pipeline and export routes.' },
+        { name: 'tailwind css + shadcn/ui', desc: 'utility styling on top of radix primitives for the upload and review interfaces.' },
+        { name: 'framer motion', desc: 'transitions through the upload → extract → review → export flow.' },
+        { name: 'supabase', desc: 'postgres, auth and storage — accounts, uploaded syllabi and saved event sets.' },
+        { name: 'netlify functions', desc: 'the google calendar export runs as a serverless function outside the next.js request cycle.' },
+        { name: 'groq sdk', desc: 'primary date extraction with llama-3.3-70b-versatile.' },
+        { name: '@google/genai', desc: 'gemini-3.5-flash-lite as the automatic fallback when groq is rate-limited.' },
+        { name: 'pdfjs-serverless', desc: 'pdf text extraction that works in a serverless runtime.' },
       ],
-      keyTech: ['pose estimation', 'yolov8 fine-tuning', 'trajectory physics', 'multi-person tracking', 'opencv', 'python 3.13'],
-      stack: ['python 3.13', 'mediapipe', 'yolov8', 'pytorch', 'opencv', 'numpy', 'unittest'],
-      moreNote: 'next: boxing ~250 frames of the target gym\u2019s ball plus 100 hard negatives to unblock detection there, then per-rep feature vectors joined to hand-labelled outcomes — a rule-based baseline against a learned model.' },
+      keyTech: ['next.js 14', 'typescript', 'node', 'supabase / postgres', 'google calendar api (oauth 2.0)', 'icalendar (.ics)', 'netlify'],
+      stack: ['next.js 14', 'typescript', 'tailwind', 'shadcn/ui', 'framer motion', 'supabase', 'netlify functions', 'groq', 'gemini', 'pdf.js'] },
   };
   componentDidMount() {
     requestAnimationFrame(() => setTimeout(() => this.setState({ loaded: true }), 30));
@@ -435,7 +455,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const slug = new URLSearchParams(window.location.search).get('slug');
-    const project = Component.PROJECTS[slug] || Component.PROJECTS.syllasync;
+    const project = Component.PROJECTS[slug] || Component.PROJECTS.passform;
     const navigate = (url) => (e) => { if (e) e.preventDefault(); this.navigate(url); };
     const navigateSidebar = (url) => (e) => { if (e) e.preventDefault(); this.navigateWithSidebar(url); };
     return {
