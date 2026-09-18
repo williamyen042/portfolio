@@ -121,7 +121,7 @@ window.addEventListener('unhandledrejection', (e) => {
     <aside class="vt-shell" onMouseEnter="{{ onSidebarEnter }}" onMouseLeave="{{ onSidebarLeave }}" style="width: {{ sidebarWidth }}px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0a0a0c; color: #e8e6e1; font-family: 'Courier Prime', 'Courier New', monospace; transition: width 0.45s cubic-bezier(0.2,0.7,0.2,1);">
       <div style="width: 240px; height: 100%; padding: 48px 24px 32px; display: flex; flex-direction: column; align-items: center; opacity: {{ sidebarContentOpacity }}; transition: opacity 0.25s ease;">
         <div onClick="{{ goHome }}" style="display: inline-block; background: #e04a2e; padding: 8px 16px 10px; margin-bottom: 96px; cursor: pointer;">
-          <div style="font-family: 'Courier Prime', monospace; font-weight: 700; font-style: italic; font-size: 22px; color: #ffffff; line-height: 1; letter-spacing: -0.01em;">wm.yen</div>
+          <div style="font-family: 'Courier Prime', monospace; font-weight: 700; font-style: italic; font-size: 22px; color: #ffffff; line-height: 1; letter-spacing: -0.01em;">w.yen</div>
         </div>
         <nav style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start; width: 100%;">
           <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="4">
@@ -212,12 +212,6 @@ window.addEventListener('unhandledrejection', (e) => {
         </sc-if>
       </div>
 
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 22px; max-width: 620px;">
-        <sc-for list="{{ project.stack }}" as="s" hint-placeholder-count="4">
-          <span class="chip">{{ s }}</span>
-        </sc-for>
-      </div>
-
       <sc-if value="{{ project.demoSrc }}" hint-placeholder-val="{{ true }}">
         <div style="width: 100%; margin-top: 56px; padding-top: 36px; border-top: 1px solid #1a1a1e;">
           <div style="font-family: 'Courier Prime', monospace; font-size: 12px; color: #4a4a52; letter-spacing: 0.16em; margin-bottom: 20px;">DEMO VIDEO</div>
@@ -233,6 +227,15 @@ window.addEventListener('unhandledrejection', (e) => {
           <x-import component-from-global-scope="passform-demo" from="./passform-demo.js" src1="{{ project.clip1Src }}" cap1="{{ project.clip1Cap }}" src2="{{ project.clip2Src }}" cap2="{{ project.clip2Cap }}" ratio="{{ project.clipRatio }}" hint-size="100%,560px"></x-import>
         </div>
       </sc-if>
+
+      <div style="width: 100%; margin-top: 30px; text-align: left;">
+        <div style="font-family: 'Courier Prime', monospace; font-size: 12px; color: #4a4a52; letter-spacing: 0.16em; margin-bottom: 14px;">BUILT WITH</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <sc-for list="{{ project.stack }}" as="s" hint-placeholder-count="4">
+            <span class="chip">{{ s }}</span>
+          </sc-for>
+        </div>
+      </div>
 
       <sc-if value="{{ project.hasFeatures }}" hint-placeholder-val="{{ false }}">
         <div class="dt-split" style="width: 100%; margin-top: 72px; padding-top: 44px; border-top: 1px solid #1a1a1e; display: flex; gap: 56px; text-align: left; flex-wrap: wrap;">
@@ -310,7 +313,7 @@ class Component extends DCLogic {
       clip1Src: 'assets/passform-demo-scoring.mp4',
       clip1Cap: 'current working demo of cv pose scoring',
       clip2Src: 'assets/passform-demo-tracking.mp4',
-      clip2Cap: 'bts of ball tracking + subject detection',
+      clip2Cap: 'behind the scenes of ball tracking + subject detection',
       clipRatio: '1680 / 984',
       desc: "grades volleyball passes on a coach's 0\u20133 scale from ordinary practice footage \u2014 one phone on a tripod, six to nine people in frame, no calibration and no depth. i hand-labelled 88 reps across three sessions, engineered 25 features from ball flight and body pose, and trained classifiers to predict the grade.\n88 labelled reps \u00b7 25 features \u00b7 0.84 mae \u00b7 81.4% within one level of a human",
       facts: [

@@ -117,7 +117,7 @@
     var brand = document.createElement('a');
     brand.className = 'mc-brand';
     brand.href = 'index.html';
-    brand.textContent = 'wm.yen';
+    brand.textContent = 'w.yen';
     var clock = document.createElement('div');
     clock.className = 'mc-stamp';
     clock.textContent = stamp();
