@@ -131,11 +131,11 @@ class Component extends DCLogic {
           desc: 'built a full-stack document review tool (fastapi, react, docker) that turns 200-page tax agreements into schema-validated data, with a reviewer ui to approve, correct, or flag each extracted field.',
           more: 'added server-side validation requiring every extracted field to cite a page-anchored source quote, plus an offline test harness measuring precision and recall across 25 labeled records.' },
         { range: '05/2026 - 08/2026',  roleLine: 'software developer intern / IBM - zAIOps',
-          desc: 'built the system that lets IBM\'s internal AI agent operate ServiceNow. traced a systematic routing failure to its root cause and took routing accuracy from 33% to 97% across 14 workflows.',
-          more: 'designed the tool-calling layer connecting the internal AI agent to ServiceNow, letting it triage tickets, draft change requests, and run root-cause analysis without a human in the loop for routine cases.' },
-        { range: '09/2025 - present', roleLine: 'student technician / UT enterprise technologies',
-          desc: 'deployed production APIs serving 70,000+ users, built the privacy layer anonymizing wi-fi client data across 40+ buildings',
-          more: 'shipped and maintained production APIs across UT\u2019s network infrastructure, and built the anonymization layer that let the team analyze wi-fi usage patterns campus-wide without exposing individual client data.' },
+          desc: 'owned the python integration layer connecting IBM\'s internal agent platform to ServiceNow, exposing 19 tools. traced a systematic routing failure through production traces and took agent accuracy from 33% to 97% across 14 workflows.',
+          more: 'profiled a bottleneck to an n+1 query pattern in a graph traversal and rewrote it with two-phase batch fetching, cutting backend latency 25\u201345% and api calls up to 47%. also built the 73-case test harness that gates every release, cutting test cycles from 2 min to 5\u201310 s.' },
+        { range: '09/2025 - present', roleLine: 'student technician (software engineer) / UT enterprise technologies',
+          desc: 'built a config-driven java (javalin) proxy for cisco catalyst center\u2019s api that pseudonymizes wi-fi client data across 40+ buildings on a 70,000+ user campus.',
+          more: 'the proxy enables in-building analytics without cross-building tracking. also wrote a python audit reconciling tsc tools and infoblox subnets (flagging overlaps and missing reverse dns), and automated nightly python/mysql jobs syncing cisco inventory and price history, cutting manual upkeep 90%.' },
       ].map((e, i) => {
         const expanded = !!this.state.expandedExp[i];
         return {
