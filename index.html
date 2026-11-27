@@ -618,9 +618,9 @@ class Component extends DCLogic {
       activeClick: navigate(`Project.dc.html?slug=${current.slug}`),
       onReelLeave: () => { this._reelPaused = false; this.setState({ reelHover: false, reelProgress: 0 }); },
       experiences: [
-        { range: 'INCOMING · 10/2026', roleLine: 'software engineer intern / pwc - tax innovation & delivery experience',
-          desc: 'joining pwc’s tax innovation & delivery experience team in october to build ai tooling for tax workflows.',
-          more: 'starting soon \u2014 details to come as the role kicks off. focused on internal automation tooling and applying ai/ml to a large, process-heavy domain.' },
+        { range: '10/2026 - 11/2026', roleLine: 'software engineer intern / pwc - tax innovation & delivery experience',
+          desc: 'built a full-stack document review tool (fastapi, react, docker) that turns 200-page tax agreements into schema-validated data, with a reviewer ui to approve, correct, or flag each extracted field.',
+          more: 'added server-side validation requiring every extracted field to cite a page-anchored source quote, plus an offline test harness measuring precision and recall across 25 labeled records.' },
         { range: '05/2026 - 08/2026',  roleLine: 'software developer intern / IBM - zAIOps',
           desc: 'built the system that lets IBM\'s internal AI agent operate ServiceNow. traced a systematic routing failure to its root cause and took routing accuracy from 33% to 97% across 14 workflows.',
           more: 'designed the tool-calling layer connecting the internal AI agent to ServiceNow, letting it triage tickets, draft change requests, and run root-cause analysis without a human in the loop for routine cases.' },
