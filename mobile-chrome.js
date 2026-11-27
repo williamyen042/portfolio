@@ -59,7 +59,7 @@
       '    border-bottom: 1px solid #1a1a1e;' +
       '  }' +
       '  .mc-brand {' +
-      '    background: #e04a2e; color: #fff; padding: 5px 10px 6px; line-height: 1;' +
+      '    background: #ffffff; color: #0a0a0c; padding: 5px 10px 6px; line-height: 1;' +
       "    font-family: 'Courier Prime', monospace; font-weight: 700; font-style: italic;" +
       '    font-size: 15px; letter-spacing: -0.01em; text-decoration: none;' +
       '  }' +
@@ -81,7 +81,7 @@
       '    -webkit-tap-highlight-color: transparent; transition: color 0.18s ease;' +
       '  }' +
       '  .mc-tab:active { background: #141419; color: #e8e6e1; }' +
-      '  .mc-tab[aria-current="page"] { color: #e04a2e; border-top-color: #e04a2e; }' +
+      '  .mc-tab[aria-current="page"] { color: #ffffff; border-top-color: #ffffff; }' +
       // Clear the fixed dock so it never sits on top of page-ending content.
       // !important because the DC runtime hoists each page's <helmet> styles
       // into <head> after this deferred script runs, so their reset rule
@@ -97,7 +97,7 @@
       // 96px, and the 3D tap target takes another 172px - between them the
       // hero lands under the dock. Compress both when the viewport is short.
       '@media (max-height: 520px) and (orientation: landscape) {' +
-      '  holo-stage { height: 104px !important; }' +
+      '  glyph-mark { height: 180px !important; }' +
       '  section { padding-top: 40px !important; padding-bottom: 48px !important; }' +
       '  .mc-bar { padding: 6px 14px; }' +
       '  .mc-tab { min-height: 44px; }' +
