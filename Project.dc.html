@@ -77,6 +77,13 @@ window.addEventListener('unhandledrejection', (e) => {
   .live-btn:hover { background: transparent; color: #ffffff; }
   .ghost-btn { transition: border-color 0.18s ease, color 0.18s ease; }
   .ghost-btn:hover { border-color: #ffffff; color: #ffffff; }
+  .hiw { margin-top: 12px; font-family: 'Courier Prime', monospace; }
+  .hiw summary { cursor: pointer; list-style: none; font-size: 11px; letter-spacing: 0.16em; color: #4a4a52; text-transform: uppercase; width: fit-content; transition: color 0.18s ease; }
+  .hiw summary::-webkit-details-marker { display: none; }
+  .hiw summary::before { content: '+ '; }
+  .hiw[open] summary::before { content: '\2212  '; }
+  .hiw summary:hover { color: #e8e6e1; }
+  .hiw p { font-size: 13px; line-height: 1.75; color: #8a8a92; margin: 10px 0 0; padding-left: 14px; border-left: 1px solid #1a1a1e; text-wrap: pretty; }
   .pstack img { transition: transform 0.55s cubic-bezier(0.2,0.7,0.2,1), filter 0.4s ease; filter: saturate(0.75) brightness(0.86); }
   .pcard:hover .pstack img { filter: saturate(1) brightness(1); }
   .pcard:hover .pstack img:first-child { transform: rotate(-5deg) translate(-10px, -8px); }
@@ -253,23 +260,19 @@ window.addEventListener('unhandledrejection', (e) => {
           <div style="flex: 1 1 480px; display: flex; flex-direction: column; max-width: 760px;">
             <sc-for list="{{ project.features }}" as="f" hint-placeholder-count="4">
               <div style="padding: 22px 0; border-top: 1px solid {{ f.borderColor }};">
-                <div style="font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.16em; color: #ffffff; margin-bottom: 9px;">{{ f.q }}</div>
-                <p style="font-family: 'Courier Prime', monospace; font-size: 14px; line-height: 1.75; color: #8a8a92; margin: 0; text-wrap: pretty;">{{ f.a }}</p>
+                <sc-if value="{{ f.q }}" hint-placeholder-val="{{ true }}">
+                  <div style="font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.16em; color: #ffffff; margin-bottom: 9px;">{{ f.q }}</div>
+                </sc-if>
+                <p style="font-family: 'Courier Prime', monospace; font-size: 15px; line-height: 1.75; color: #c8c6c1; margin: 0; text-wrap: pretty;">{{ f.a }}</p>
+                <details class="hiw">
+                  <summary>how it works</summary>
+                  <p>{{ f.more }}</p>
+                </details>
               </div>
             </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ project.hasStackDetail }}" hint-placeholder-val="{{ false }}">
-        <div style="width: 100%; margin-top: 72px; padding-top: 44px; border-top: 1px solid #1a1a1e; text-align: left;">
-          <div style="font-family: 'Courier Prime', monospace; font-size: 12px; color: #4a4a52; letter-spacing: 0.16em; margin-bottom: 26px;">TECH STACK</div>
-          <div style="display: flex; flex-direction: column;">
+            <div style="margin-top: 40px; font-family: 'Courier Prime', monospace; font-size: 11px; color: #4a4a52; letter-spacing: 0.16em; margin-bottom: 8px;">TECH STACK</div>
             <sc-for list="{{ project.stackDetail }}" as="t" hint-placeholder-count="6">
-              <div class="dt-row" style="display: flex; gap: 28px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #141418; flex-wrap: wrap;">
-                <div class="dt-key" style="flex: 0 0 230px; font-family: 'Courier Prime', monospace; font-weight: 700; font-style: italic; font-size: 15px; color: #e8e6e1;">{{ t.name }}</div>
-                <div style="flex: 1 1 300px; font-family: 'Courier Prime', monospace; font-size: 14px; line-height: 1.7; color: #8a8a92; text-wrap: pretty;">{{ t.desc }}</div>
-              </div>
+              <div style="padding: 9px 0; font-family: 'Courier Prime', monospace; font-size: 14px; line-height: 1.6; color: #8a8a92; text-wrap: pretty;"><span style="font-weight: 700; font-style: italic; color: #e8e6e1;">{{ t.name }}</span> &mdash; {{ t.desc }}</div>
             </sc-for>
           </div>
         </div>
@@ -315,7 +318,7 @@ class Component extends DCLogic {
       clip2Src: 'assets/passform-demo-tracking.mp4',
       clip2Cap: 'behind the scenes of ball tracking + subject detection',
       clipRatio: '1680 / 984',
-      desc: "a computer vision pipeline that grades volleyball passes from ordinary practice footage. for every pass in a clip it tracks the ball, works out who played it and on exactly which frame, reads that person\u2019s body at that instant \u2014 elbow bend, how flat the platform was, knee flexion, stance, how far off their midline the ball was \u2014 and grades the rep on a coach\u2019s 0\u20133 scale. in: a practice mp4 from one locked phone camera, four to nine people in frame. out: a scored render and a row of numbers per rep. no calibration, no depth, no gpu anywhere in the loop.\n88 labelled reps \u00b7 25 features \u00b7 0.84 mae \u00b7 81.4% within one level of a human",
+      desc: "a computer vision app that grades volleyball passes from ordinary practice video. it tracks the ball, finds who passed it, measures their form at the moment of contact, and plays it back with a score and one thing to work on.",
       facts: [
         { label: 'TYPE', value: 'cv + ml pipeline' },
         { label: 'ROLE', value: 'developer' },
@@ -325,22 +328,19 @@ class Component extends DCLogic {
         { label: 'WITHIN ONE LEVEL', value: '81.4%' },
       ],
       features: [
-        { q: 'BALL TRACKING', a: 'vballnet reads a heatmap over nine stacked grayscale frames, so the ball is found by how it moves rather than how it looks — 50–80% of frames at 0.65 confidence, 132fps on cpu, from a 50kb checkpoint. a yolov8 fine-tuned on the same footage managed 15% at noise-level confidence.' },
-        { q: 'CONTACT + PASSER', a: 'the kink in the ball’s trajectory is the contact frame, pinned to the midpoint of the few frames where the tracker loses the ball against the platform. whoever the ball was touching at that frame is the passer — not whoever most resembled one, which is how four of eight test clips used to get the wrong person.' },
-        { q: 'BODY MEASUREMENT', a: 'rtmpose reads that person’s joints at that frame: elbow bend, how flat the platform was, knee flexion, stance, how far off their midline the ball was. every ratio is in torso lengths, so a passer near the camera and one across the gym are on the same scale, and a frame that cannot be measured returns nan rather than a guess.' },
-        { q: 'THE DATASET', a: 'no public dataset grades volleyball passes, so the labelling tool came first: press s when a rep starts, then 0–3 for the grade — one key that also stamps the end, cuts the clip and advances. two keys per rep, 88 reps graded by hand across three practice sessions.' },
-        { q: 'THE CLASSIFIER', a: '25 features per rep into a random forest and logistic regression, scored with 5-fold stratified cv and leave-one-session-out. 0.84 mae, with 81.4% of predictions within one level of the human grade against 61.6% for a dummy. the top five features are all ball flight — launch angle strongest, and non-monotonically (shanks go up at 88°, good passes leave at 60–75°), which is why the forest beats the linear model.' },
-        { q: 'VIDEOMAE', a: 'each rep is also embedded with videomae-base from hugging face, kinetics-400 pretrained, and probed with pca + a regularised linear model under the same cv protocol, so the deep-learning track can be compared to the engineered features honestly. frozen for now — 87m parameters over 88 clips would just memorise — with fine-tuning as the target once the clip dataset is bigger.' },
+        { q: "", a: "take a video of someone passing and passform tracks the ball with vballnet to find the exact frame it hits their arms. yolov8 picks out every player in the shot, and whoever the ball touched at that frame is the passer.", more: "vballnet reads a heatmap over nine stacked grayscale frames, so the ball is found by how it moves rather than how it looks — 50–80% of frames at 0.65 confidence, 132fps on cpu, from a 50kb checkpoint. a yolov8 fine-tuned on the same footage managed 15% at noise-level confidence. the kink in the ball’s path marks contact, pinned to the midpoint of the few frames where the tracker loses the ball against the platform. yolov8-pose runs first and finds every person, since who passed isn't known until the ball says so. matching by contact instead of by pose fixed four of eight test clips that used to grade the wrong person." },
+        { q: "", a: "rtmpose then reads the passer's body at contact: elbow and knee angles, arm to torso, torso lean, platform shape and center of gravity. each measurement is checked against a target range and graded on a set of criteria. the result comes back as one clean video playback with the score, the angles, and what to work on.", more: "rtmpose reads that person’s joints at that frame: elbow bend, how flat the platform was, knee flexion, stance, how far off their midline the ball was. every ratio is in torso lengths, so a passer near the camera and one across the gym are on the same scale, and a frame that cannot be measured returns nan rather than a guess. every reading has a target band (elbow 170–180°, knee 120–155°, arm to torso 75–115°, torso lean 50–80°, plus platform width and hip depth), and the results are grouped into stability, platform and kinetic scores. the render is built with opencv: ball trail, pose at contact, a joint-angle table against targets, and the contact frame, so a coach can check exactly what the grade was based on." },
+        { q: "", a: "next, i want to train a local model on graded reps so passform can grade passes more accurately than fixed thresholds. i've already built a labelling tool and graded the first 88 reps by hand.", more: "no public dataset grades volleyball passes, so the labelling tool came first: press s when a rep starts, then 0–3 for the grade — one key that also stamps the end, cuts the clip and advances. two keys per rep, 88 reps graded by hand across three practice sessions. 25 features per rep into a random forest and logistic regression, scored with 5-fold stratified cv and leave-one-session-out. 0.84 mae, with 81.4% of predictions within one level of the human grade against 61.6% for a dummy. the top five features are all ball flight — launch angle strongest, and non-monotonically (shanks go up at 88°, good passes leave at 60–75°), which is why the forest beats the linear model. each rep is also embedded with videomae-base from hugging face, kinetics-400 pretrained, and probed with pca + a regularised linear model under the same cv protocol, so the deep-learning track can be compared to the engineered features honestly. frozen for now — 87m parameters over 88 clips would just memorise — with fine-tuning as the target once the clip dataset is bigger." },
       ],
       stackDetail: [
-        { name: 'vballnet on onnx runtime', desc: 'the ball detector — nine stacked frames read at once, locating the ball by how it moves rather than how it looks. motion beats appearance on this footage by 50–80% of frames against 15%. onnx because that is how the checkpoint ships: cpu, no pytorch in the detection loop. by alexander (asigatchov/fast-volleyball-tracking-inference, mit) — credited and used as-is rather than reimplemented.' },
-        { name: 'yolov8-pose (ultralytics)', desc: 'first pass over the frame, finds every person. practice footage holds four to nine people and which one is passing is not known until the ball says so, so everyone gets detected before anyone gets measured.' },
-        { name: 'rtmpose via rtmlib', desc: 'second pass, reads the passer’s joints at the contact frame. chosen for being stateless and per-frame rather than for headline accuracy — a pose model that carries tracking state gives a different answer depending on where you started reading. 14ms a frame.' },
-        { name: 'videomae-base (hugging face)', desc: 'the video model. transformers + torch on mps or cpu, kinetics-400 pretrained, 16 frames sampled across each rep into a 768-dim embedding. frozen encoder and a probe today; the fine-tuning target as the clip dataset grows.' },
-        { name: 'scikit-learn', desc: 'random forest and logistic regression over the 25 engineered features, scored with 5-fold stratified cv and leave-one-session-out, and the pca + linear probe on the video side. deliberately classical at this sample size — a network trained from scratch on 86 reps would overfit and explain nothing, and the importances are half the value.' },
-        { name: 'mediapipe 0.10.33', desc: 'the original pose model, still selectable, and emitting the same 33-landmark layout as rtmpose — which is what lets the two be scored head to head on one clip instead of swapped on faith.' },
-        { name: 'opencv + numpy', desc: 'decode, rotation, resize and the scored render, plus every measurement, the smoothing and the least-squares trajectory fits. and the gui for the labelling tool.' },
-        { name: 'ffmpeg', desc: 're-encodes each labelled rep into its own clip. stream-copying would snap the cut to the nearest keyframe and put a second of the previous rep on the front of this one — which would poison every clip-level model downstream.' },
+        { name: 'vballnet on onnx runtime', desc: "ball detection that tracks motion, not looks, and runs on cpu. by asigatchov (fast-volleyball-tracking-inference, mit), used as-is." },
+        { name: 'yolov8-pose (ultralytics)', desc: "finds every person in the frame." },
+        { name: 'rtmpose via rtmlib', desc: "reads the passer's joints at the moment of contact." },
+        { name: 'videomae-base (hugging face)', desc: "pretrained video model that embeds each rep." },
+        { name: 'scikit-learn', desc: "random forest and logistic regression that grade each rep." },
+        { name: 'mediapipe 0.10.33', desc: "the original pose model, kept for side-by-side comparison." },
+        { name: 'opencv + numpy', desc: "video decoding, body measurements and the scored render." },
+        { name: 'ffmpeg', desc: "cuts each labelled rep into its own clip." },
       ],
       keyTech: ['supervised classification', 'transfer learning', 'videomae / hugging face', 'custom dataset labelling', 'feature engineering', 'pose estimation', 'motion-based detection', 'scikit-learn'],
       stack: ['python 3.13', 'scikit-learn', 'videomae', 'rtmpose', 'yolov8', 'onnx runtime', 'opencv', 'ffmpeg'],
@@ -362,21 +362,18 @@ class Component extends DCLogic {
         { label: 'TESTS', value: '122, offline' },
       ],
       features: [
-        { q: 'GROUNDING', a: 'the model can only answer from what search_slack returns — the mcp tool surface is the only information channel it has at runtime, so it has no path to draw on training data about a specific workspace. if the tool finds nothing, there is nothing to say. every claim in a response ships with a permalink back to the source message.' },
-        { q: 'INDEX / QUERY SPLIT', a: 'indexing and querying run on two schedules because embedding is the slow, paid step and re-running it on every query scaled cost and latency with the whole corpus. a timed job fetches new or edited messages, chunks them on token boundaries, embeds only what changed, and persists to sqlite; the query path embeds one query vector and matmuls against what is already stored, so query cost stays flat as the corpus grows.' },
-        { q: 'RETRIEVAL MODES', a: 'three modes cover different query shapes: dense embeddings match by meaning ("what did we decide about security?"), bm25 matches exact tokens like error codes or ticket ids that embeddings tend to generalize away, and hybrid combines both rankings with reciprocal rank fusion rather than normalizing incommensurable scores directly.' },
-        { q: 'STAYING FRESH', a: 'a cursor only advances past timestamps it has seen, which misses three kinds of change: a reply on an old thread, an edit (editing does not move ts), and a deletion. three cron schedules at different lookback windows catch all three — a cheap 15-minute incremental run, a nightly reconcile, and a weekly full-history clean — with unchanged messages costing zero embeddings on a re-walk.' },
-        { q: 'ACCESS & TESTING', a: 'access is enforced at ingestion, not query time: the bot can only read channels it is invited to, and the pilot is scoped to public channels only, since query-time permission filtering by the asking user\'s channel membership is a distinct, not-yet-built phase. an evaluation harness (recall@5/10, mrr@10, broken down by query type) calls the exact ranking function search_slack delegates to, and a 122-test pytest suite runs fully offline with slack, openai, and mcp stubbed out.' },
+        { q: "", a: "ask a question about your slack workspace and the assistant answers it through an mcp server. it searches a local index by meaning, by exact keywords like error codes, or both, and only answers from messages it actually finds, with every claim linked back to the original message.", more: "the model can only answer from what search_slack returns — the mcp tool surface is the only information channel it has at runtime, so it has no path to draw on training data about a specific workspace. if the tool finds nothing, there is nothing to say. every claim in a response ships with a permalink back to the source message. three modes cover different query shapes: dense embeddings match by meaning (\"what did we decide about security?\"), bm25 matches exact tokens like error codes or ticket ids that embeddings tend to generalize away, and hybrid combines both rankings with reciprocal rank fusion rather than normalizing incommensurable scores directly." },
+        { q: "", a: "a scheduled indexer keeps that index current, pulling new messages every 15 minutes and catching edits, deletions and late thread replies on nightly and weekly runs. the bot can only read channels it's invited to. it placed 5th of 93 teams at ibm's company-wide hackathon.", more: "indexing and querying run on two schedules because embedding is the slow, paid step and re-running it on every query scaled cost and latency with the whole corpus. a timed job fetches new or edited messages, chunks them on token boundaries, embeds only what changed, and persists to sqlite; the query path embeds one query vector and matmuls against what is already stored, so query cost stays flat as the corpus grows. a cursor only advances past timestamps it has seen, which misses three kinds of change: a reply on an old thread, an edit (editing does not move ts), and a deletion. three cron schedules at different lookback windows catch all three — a cheap 15-minute incremental run, a nightly reconcile, and a weekly full-history clean — with unchanged messages costing zero embeddings on a re-walk. access is enforced at ingestion, not query time: the bot can only read channels it is invited to, and the pilot is scoped to public channels only, since query-time permission filtering by the asking user's channel membership is a distinct, not-yet-built phase. an evaluation harness (recall@5/10, mrr@10, broken down by query type) calls the exact ranking function search_slack delegates to, and a 122-test pytest suite runs fully offline with slack, openai, and mcp stubbed out." },
       ],
       stackDetail: [
-        { name: 'fastmcp (python)', desc: 'the mcp server exposing search_slack, get_thread, list_channels and get_reactions as tools.' },
-        { name: 'openai embeddings', desc: 'text-embedding-3-small for dense retrieval vectors, batched at index time.' },
-        { name: 'sqlite', desc: 'the persistent chunk + vector store — brute-force cosine is fast enough at this scale, no vector db needed.' },
-        { name: 'bm25s', desc: 'lexical index over the same chunks, with a slack-aware tokenizer that preserves tokens like err_500 and us-east-1.' },
-        { name: 'tiktoken', desc: 'token-based chunking (350-token windows, 60-token overlap) matching the embedding model\'s own tokenizer.' },
-        { name: 'slack sdk', desc: 'conversations.history/replies for incremental fetch; permalinks built locally from one cached auth.test.' },
-        { name: 'next.js', desc: 'the streaming chat client that renders the assistant\'s answer with clickable citation links.' },
-        { name: 'pytest', desc: '122 tests, ~0.7s, with openai/slack_sdk/fastmcp fully stubbed — no network, no credentials.' },
+        { name: 'fastmcp (python)', desc: "mcp server that gives the assistant its search tools." },
+        { name: 'openai embeddings', desc: "vectors for searching by meaning." },
+        { name: 'sqlite', desc: "stores messages and embeddings locally." },
+        { name: 'bm25s', desc: "keyword search for exact terms like error codes." },
+        { name: 'tiktoken', desc: "splits messages into token-sized chunks." },
+        { name: 'slack sdk', desc: "fetches messages, threads and permalinks." },
+        { name: 'next.js', desc: "chat interface with clickable citations." },
+        { name: 'pytest', desc: "122 tests that run fully offline." },
       ],
       keyTech: ['mcp (model context protocol)', 'rag / hybrid retrieval', 'bm25 + reciprocal rank fusion', 'sqlite', 'openai embeddings', 'python', 'next.js'],
       stack: ['python', 'fastmcp', 'openai', 'sqlite', 'bm25s', 'slack sdk', 'next.js', 'pytest'] },
@@ -395,22 +392,19 @@ class Component extends DCLogic {
         { label: 'SYLLABI PROCESSED', value: '700+' },
       ],
       features: [
-        { q: 'EXTRACTION', a: 'the server pulls text out of the pdf with pdf.js, then throws away every page with no date-like content — grading policy, academic integrity boilerplate, office hours — before anything reaches a model. less noise in, fewer tokens spent, fewer hallucinated deadlines out.' },
-        { q: 'AI FALLBACK', a: 'the filtered text goes to an llm asking for a structured list of events. groq (llama-3.3-70b-versatile) runs first; if it hits a rate limit, gemini (gemini-3.5-flash-lite) picks up the same request automatically, so a busy afternoon never turns into a failed upload.' },
-        { q: 'HUMAN REVIEW', a: 'nothing lands on your calendar unreviewed. the review screen groups events by course, makes every title, date and type editable, and gives each row a checkbox so anything wrong — or unwanted — is excluded before export.' },
-        { q: 'EXPORT', a: 'export sends events straight to google calendar over oauth, with a color picker for the calendar they land in, or downloads a standards-compliant .ics file any calendar app will take. recurring lectures carry a proper rrule bounded by the semester end date instead of repeating forever.' },
-        { q: 'DATE HANDLING', a: 'syllabi write dates as "9/10" and state the year once at the top, so a date-normalize pass detects the term year from the document and backfills it deterministically — every event leaves the api as an unambiguous yyyy-mm-dd, anchored to the school\u2019s local time rather than the server\u2019s.' },
+        { q: "", a: "upload your syllabus pdfs and syllasync drops the policy pages, then has an llm pull every assignment, exam and deadline from what's left. groq runs first with gemini as a backup, and each date gets the right year and time zone filled in.", more: "the server pulls text out of the pdf with pdf.js, then throws away every page with no date-like content — grading policy, academic integrity boilerplate, office hours — before anything reaches a model. less noise in, fewer tokens spent, fewer hallucinated deadlines out. the filtered text goes to an llm asking for a structured list of events. groq (llama-3.3-70b-versatile) runs first; if it hits a rate limit, gemini (gemini-3.5-flash-lite) picks up the same request automatically, so a busy afternoon never turns into a failed upload. syllabi write dates as \"9/10\" and state the year once at the top, so a date-normalize pass detects the term year from the document and backfills it deterministically — every event leaves the api as an unambiguous yyyy-mm-dd, anchored to the school\\u2019s local time rather than the server\\u2019s." },
+        { q: "", a: "you review the events grouped by course, fix or uncheck anything, then send them straight to google calendar through google oauth, or download an .ics file instead. weekly lectures repeat until the semester ends. over 100 students have used it on 700+ syllabi.", more: "nothing lands on your calendar unreviewed. the review screen groups events by course, makes every title, date and type editable, and gives each row a checkbox so anything wrong — or unwanted — is excluded before export. export sends events straight to google calendar over oauth, with a color picker for the calendar they land in, or downloads a standards-compliant .ics file any calendar app will take. recurring lectures carry a proper rrule bounded by the semester end date instead of repeating forever." },
       ],
       stackDetail: [
-        { name: 'next.js 14 (app router)', desc: 'frontend framework and api routes — the extraction and .ics endpoints run here.' },
-        { name: 'typescript', desc: 'end-to-end types across the upload flow, extraction pipeline and export routes.' },
-        { name: 'tailwind css + shadcn/ui', desc: 'utility styling on top of radix primitives for the upload and review interfaces.' },
-        { name: 'framer motion', desc: 'transitions through the upload → extract → review → export flow.' },
-        { name: 'supabase', desc: 'postgres, auth and storage — accounts, uploaded syllabi and saved event sets.' },
-        { name: 'netlify functions', desc: 'the google calendar export runs as a serverless function outside the next.js request cycle.' },
-        { name: 'groq sdk', desc: 'primary date extraction with llama-3.3-70b-versatile.' },
-        { name: '@google/genai', desc: 'gemini-3.5-flash-lite as the automatic fallback when groq is rate-limited.' },
-        { name: 'pdfjs-serverless', desc: 'pdf text extraction that works in a serverless runtime.' },
+        { name: 'next.js 14 (app router)', desc: "frontend and api routes." },
+        { name: 'typescript', desc: "types across upload, extraction and export." },
+        { name: 'tailwind css + shadcn/ui', desc: "styling and ui components." },
+        { name: 'framer motion', desc: "transitions between each step." },
+        { name: 'supabase', desc: "database, accounts and file storage." },
+        { name: 'netlify functions', desc: "runs the google calendar export." },
+        { name: 'groq sdk', desc: "primary date extraction with llama 3.3 70b." },
+        { name: '@google/genai', desc: "gemini as the backup when groq is rate-limited." },
+        { name: 'pdfjs-serverless', desc: "reads text out of pdfs." },
       ],
       keyTech: ['next.js 14', 'typescript', 'node', 'supabase / postgres', 'google calendar api (oauth 2.0)', 'icalendar (.ics)', 'netlify'],
       stack: ['next.js 14', 'typescript', 'tailwind', 'shadcn/ui', 'framer motion', 'supabase', 'netlify functions', 'groq', 'gemini', 'pdf.js'] },

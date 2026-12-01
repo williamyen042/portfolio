@@ -682,7 +682,7 @@ Component.PROJECTS = [
   { slug: 'passform', titleLower: 'passform', metaLine: '2026 · COMPUTER VISION · APPLIED ML · PYTHON · PYTORCH · SCIKIT-LEARN',
     repoUrl: 'https://github.com/williamyen042/passform',
     shot: 'assets/passform-scorecard.jpg',
-    blurb: 'grades volleyball passes 0–3 from ordinary practice footage — finds the ball, names the passer, reads their body at the contact frame. 88 hand-labelled reps, 25 engineered features, videomae embeddings, and a classifier within one level of a coach 81% of the time.' },
+    blurb: 'grades volleyball pass form from a video. tracks the ball with vballnet, finds the passer with yolov8, and reads their body at contact with rtmpose, checking angles and center of gravity against target ranges, then plays it back with a score and what to work on.' },
   { slug: 'slack_searcher', titleLower: 'slack searcher', metaLine: '2026 · MCP SERVER · PYTHON · SQLITE · OPENAI · RAG',
     repoUrl: 'https://github.com/williamyen042/slack_searcher',
     blurb: 'a slack search tool that answers only from real, cited messages — grounded rag over an mcp server, never a guess.', shot: 'assets/slack-searcher-mcp.png' },
