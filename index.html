@@ -138,7 +138,7 @@ window.addEventListener('unhandledrejection', (e) => {
     aside { display: none !important; }
     body { overflow-x: clip; }
     /* 440px of letters is over half a phone screen; keep the hero in view. */
-    glyph-mark { height: 380px !important; }
+    spider-lily { height: 380px !important; }
   }
 </style>
 </helmet>
@@ -186,7 +186,7 @@ window.addEventListener('unhandledrejection', (e) => {
     <section id="about" style="padding: clamp(56px, 12vw, 96px) 24px clamp(64px, 14vw, 120px); text-align: center;">
       <div style="max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 24px; position: relative">
         <div class="glyph-wrap" style="width: 100%; max-width: 720px; margin: -30px auto -20px;">
-          <x-import component-from-global-scope="glyph-mark" from="./glyph-mark.js" src="assets/hood-sketch.jpg" word="wyen" color="#e8e6e1" height="540px" hint-size="100%,540px"></x-import>
+          <x-import component-from-global-scope="spider-lily" from="./spider-lily.js" scene="trio" field fill="braille" bleed glow label="Spider lilies drawn in braille dots: white fireworks open into a large white lily on a green stem with two smaller lilies below it on either side and a soft field of lilies behind, and all of them bleed red from their centres, sway in the wind and shed their dots like falling petals. Move the cursor over them to push the dots aside." height="540px" hint-size="100%,540px"></x-import>
         </div>
 
         <p style="font-family: 'Courier Prime', monospace; font-style: italic; font-size: clamp(32px, 5.6vw, 60px); line-height: 1.12; letter-spacing: -0.02em; margin: 24px 0 0; color: #E8E6E1; text-wrap: balance; margin-top: 54px; view-transition-name: hero-title;">{{ typedLine }}<span class="type-cursor"></span></p>
